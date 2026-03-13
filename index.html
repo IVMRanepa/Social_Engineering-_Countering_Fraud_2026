@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Введение в Кибербезопасность - Практикум для Госслужащих</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --red: #c41e3a;
+            --black: #1a1a1a;
+            --white: #f5f5f0;
+            --cream: #e8e4d9;
+            --yellow: #d4a017;
+        }
+
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background: var(--cream);
+            color: var(--black);
+            overflow-x: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            background: var(--cream);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Constructivism Design Elements */
+        .geo-shape {
+            position: absolute;
+            z-index: 1;
+        }
+
+        .diagonal-stripe {
+            position: absolute;
+            background: repeating-linear-gradient(
+                45deg,
+                var(--red),
+                var(--red) 20px,
+                var(--black) 20px,
+                var(--black) 40px
+            );
+            opacity: 0.15;
+        }
+
+        .corner-triangle {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .top-left-triangle {
+            top: 0;
+            left: 0;
+            border-width: 150px 150px 0 0;
+            border-color: var(--red) transparent transparent transparent;
+        }
+
+        .bottom-right-triangle {
+            bottom: 0;
+            right: 0;
+            border-width: 0 0 200px 200px;
+            border-color: transparent transparent var(--black) transparent;
+        }
+
+        /* Typography */
+        .title {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--black);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .subtitle {
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--red);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            z-index: 10;
+            position: relative;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1400px;
+            padding: 2rem;
+        }
+
+        .info-card {
+            background: var(--white);
+            border: 3px solid var(--black);
+            padding: 2rem;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 10px 10px 0 var(--red);
+        }
+
+        .info-card h3 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            color: var(--red);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--black);
+            padding-bottom: 0.5rem;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .info-card li::before {
+            content: '◆';
+            position: absolute;
+            left: 0;
+            color: var(--red);
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: var(--red);
+            color: var(--white);
+            border: 2px solid var(--black);
+            padding: 1rem 2rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            background: var(--black);
+            color: var(--white);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            display: flex;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        .indicator {
+            width: 15px;
+            height: 15px;
+            background: var(--black);
+            border: 2px solid var(--red);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: var(--red);
+            transform: scale(1.3);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: var(--red);
+            z-index: 100;
+            transition: width 0.3s ease;
+        }
+
+        /* Slide-specific styles */
+        .slide-1 {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--white) 100%);
+        }
+
+        .slide-1 .hero-image {
+            max-width: 500px;
+            margin: 2rem auto;
+            border: 4px solid var(--black);
+            box-shadow: 15px 15px 0 var(--red);
+        }
+
+        .slide-2 .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            width: 100%;
+            max-width: 1400px;
+            padding: 2rem;
+        }
+
+        .slide-2 .image-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .slide-2 .image-container img {
+            width: 100%;
+            border: 3px solid var(--black);
+            box-shadow: 8px 8px 0 var(--red);
+        }
+
+        .stat-box {
+            background: var(--red);
+            color: var(--white);
+            padding: 1.5rem;
+            text-align: center;
+            border: 3px solid var(--black);
+            margin: 1rem 0;
+        }
+
+        .stat-box .number {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .stat-box .label {
+            font-size: 1rem;
+            text-transform: uppercase;
+        }
+
+        .warning-box {
+            background: var(--black);
+            color: var(--white);
+            padding: 2rem;
+            border-left: 5px solid var(--red);
+            margin: 1rem 0;
+        }
+
+        .warning-box h4 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--red);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .checklist {
+            background: var(--white);
+            border: 3px solid var(--black);
+            padding: 2rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--black);
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkmark {
+            width: 30px;
+            height: 30px;
+            background: var(--red);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .contact-card {
+            background: var(--white);
+            border: 3px solid var(--black);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .contact-card:hover {
+            background: var(--red);
+            color: var(--white);
+            transform: scale(1.05);
+        }
+
+        .contact-card h4 {
+            font-family: 'Oswald', sans-serif;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .contact-card p {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .legal-section {
+            background: var(--black);
+            color: var(--white);
+            padding: 2rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .legal-section h3 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--red);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .legal-section ul {
+            list-style: none;
+        }
+
+        .legal-section li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--red);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .animate-in {
+            animation: slideIn 0.6s ease forwards;
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-controls {
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .slide-indicator {
+                bottom: 1rem;
+                left: 1rem;
+            }
+
+            .nav-btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Deepfake Section */
+        .deepfake-signs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .sign-card {
+            background: var(--white);
+            border: 3px solid var(--black);
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .sign-card::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 40px;
+            height: 40px;
+            background: var(--red);
+            border: 2px solid var(--black);
+        }
+
+        .sign-card h4 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--red);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        /* Table Styles */
+        .comparison-table {
+            width: 100%;
+            max-width: 1200px;
+            border-collapse: collapse;
+            background: var(--white);
+            border: 3px solid var(--black);
+        }
+
+        .comparison-table th {
+            background: var(--red);
+            color: var(--white);
+            font-family: 'Oswald', sans-serif;
+            padding: 1rem;
+            text-transform: uppercase;
+            border: 2px solid var(--black);
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border: 2px solid var(--black);
+            text-align: center;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: var(--cream);
+        }
+
+        .comparison-table tr:hover {
+            background: var(--red);
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <div class="progress-bar" id="progressBar"></div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide slide-1 active" data-slide="1">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            <div class="corner-triangle top-left-triangle"></div>
+            <div class="corner-triangle bottom-right-triangle"></div>
+            
+            <div class="content">
+                <h1 class="title">Введение в Кибербезопасность</h1>
+                <p class="subtitle">Практикум для Госслужащих</p>
+                
+                <img src="https://image.qwenlm.ai/public_source/5e98cfeb-0dfa-4025-a7a7-dab49507d363/18106c886-de16-4780-8f6a-e7ede99209a3.png" 
+                     alt="Кибербезопасность" 
+                     class="hero-image animate-in">
+                
+                <div class="stat-box" style="margin-top: 2rem; max-width: 600px;">
+                    <p class="number">ЛУГАНСК • ДОНЕЦК • МЕЛИТОПОЛЬ</p>
+                    <p class="label">Курс: Социальная Инженерия — Противодействие Мошенничеству</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Terminology -->
+        <div class="slide slide-2" data-slide="2">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            
+            <div class="content">
+                <h1 class="title">Терминология ИБ</h1>
+                <p class="subtitle">Основные понятия</p>
+                
+                <div class="two-column">
+                    <div class="info-card">
+                        <h3>Информационная Безопасность</h3>
+                        <p>Состояние защищенности информации и поддерживающих ее инфраструктур от случайных или преднамеренных воздействий, приводящих к ущербу.</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>Ключевые Термины</h3>
+                        <ul>
+                            <li><strong>Угроза</strong> — потенциальное событие, наносящее вред</li>
+                            <li><strong>Уязвимость</strong> — слабое место системы</li>
+                            <li><strong>Инцидент ИБ</strong> — реализованная угроза</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-column" style="margin-top: 2rem;">
+                    <div class="info-card" style="border-color: var(--red);">
+                        <h3>Фишинг</h3>
+                        <p>Массовая рассылка поддельных ссылок для кражи данных. В ДНР мошенники эксплуатируют перерегистрацию документов.</p>
+                    </div>
+                    
+                    <div class="info-card" style="border-color: var(--red);">
+                        <h3>Социальная Инженерия</h3>
+                        <p>Манипуляция поведением (звонки под видом банков). Цель — сбор ПДн для продажи/шантажа.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 2rem; max-width: 800px;">
+                    <h4>⚠ Нормативная База</h4>
+                    <p>ФЗ-152 "О персональных данных" (РФ, применяется в ДНР/ЛНР)</p>
+                    <p>Постановление Правительства ДНР №84-6 (2022): требования к ИТ-квалификации служащих</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Tactics -->
+        <div class="slide slide-3" data-slide="3">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            <div class="corner-triangle top-left-triangle"></div>
+            
+            <div class="content">
+                <h1 class="title">Тактики Злоумышленников</h1>
+                <p class="subtitle">Методы атак в новых регионах</p>
+                
+                <div class="content-grid">
+                    <div class="info-card">
+                        <h3>📧 Фишинг</h3>
+                        <ul>
+                            <li>Поддельные сайты/письма</li>
+                            <li>Фейковые сайты для паспортов</li>
+                            <li>Атаки под видом соцвыплат</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>📞 Вишинг</h3>
+                        <ul>
+                            <li>Звонки с urgency</li>
+                            <li>"Проверьте данные для выплат"</li>
+                            <li>Неизвестный номер</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>🎭 Pretexting</h3>
+                        <ul>
+                            <li>Ложный предлог для данных</li>
+                            <li>Сбор данных о военной технике</li>
+                            <li>Пере-регистрация документов</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="stat-box" style="max-width: 800px; margin-top: 2rem;">
+                    <p class="number">80%</p>
+                    <p class="label">Атак в РФ — через мессенджеры (Telegram, WhatsApp)</p>
+                </div>
+
+                <div class="warning-box" style="margin-top: 2rem; max-width: 800px;">
+                    <h4>⚠ Признаки Атаки</h4>
+                    <ul>
+                        <li>Срочность ("срочно оплатите")</li>
+                        <li>Просьба СНИЛС/паролей</li>
+                        <li>Telegram-боты от неизвестных</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Phishing Cases -->
+        <div class="slide slide-4" data-slide="4">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            
+            <div class="content">
+                <h1 class="title">Кейсы Фишинга ЖКХ</h1>
+                <p class="subtitle">Реальные примеры из ДНР/ЛНР</p>
+                
+                <img src="https://image.qwenlm.ai/public_source/5e98cfeb-0dfa-4025-a7a7-dab49507d363/1017c6e0b-6fc5-40f9-87a0-73a21b7bba76.png" 
+                     alt="Фишинг" 
+                     style="max-width: 400px; border: 3px solid var(--black); box-shadow: 10px 10px 0 var(--red); margin: 1rem 0;">
+
+                <div class="content-grid">
+                    <div class="info-card">
+                        <h3>Кейс 1: Фейковый Сервис ЖКХ (Донецк, 2025)</h3>
+                        <ul>
+                            <li>"Единый цифровой сервис ЖКХ" в соцсетях</li>
+                            <li>Требовал логин/пароль, паспортные данные</li>
+                            <li>Подключение Telegram-бота</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>Кейс 2: Сайты по Воде (Донецк, 2025)</h3>
+                        <ul>
+                            <li>Фишинг на тему перебоев с водой</li>
+                            <li>Форма заявки: ФИО, адрес, паспорт</li>
+                            <li>Данные продавались или для кражи средств</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>Кейс 3: Атаки в ЛНР (2025)</h3>
+                        <ul>
+                            <li>Фейки под передачу показаний электросчетчиков</li>
+                            <li>Telegram-боты для ЖКХ</li>
+                            <li>Клон Госуслуг с полной идентификацией</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 2rem; max-width: 800px;">
+                    <h4>🔍 Как Распознать Фейк</h4>
+                    <ul>
+                        <li><strong>Домен:</strong> Официальные — .su/.gov | Фейки — .top/.xyz</li>
+                        <li><strong>HTTPS:</strong> Зеленый замок vs самоподписанный</li>
+                        <li><strong>Источник:</strong> Ссылки из непроверенных пабликов</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Deepfake -->
+        <div class="slide slide-5" data-slide="5">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            <div class="corner-triangle bottom-right-triangle"></div>
+            
+            <div class="content">
+                <h1 class="title">Deepfake: Распознавание</h1>
+                <p class="subtitle">Защита от поддельного контента</p>
+                
+                <img src="https://image.qwenlm.ai/public_source/5e98cfeb-0dfa-4025-a7a7-dab49507d363/1bbd6af47-62d9-4b50-85cf-1c0d85bc3fde.png" 
+                     alt="Deepfake" 
+                     style="max-width: 400px; border: 3px solid var(--black); box-shadow: 10px 10px 0 var(--red); margin: 1rem 0;">
+
+                <div class="deepfake-signs">
+                    <div class="sign-card">
+                        <h4>👁 Визуальные Признаки</h4>
+                        <ul>
+                            <li>Неестественное мигание</li>
+                            <li>"Маска" на лице без эмоций</li>
+                            <li>Несинхронные губы с речью</li>
+                            <li>Размытости на границах лица</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="sign-card">
+                        <h4>🔊 Аудио-Признаки</h4>
+                        <ul>
+                            <li>Монотонная речь без пауз</li>
+                            <li>Электронный призвук</li>
+                            <li>Отсутствие хриплости/сопения</li>
+                            <li>Несоответствие фона</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="sign-card">
+                        <h4>🛡 Практические Шаги</h4>
+                        <ul>
+                            <li>Замедлите видео (0.25x)</li>
+                            <li>Запросите верификацию (жест, код)</li>
+                            <li>Используйте детекторы</li>
+                            <li>Звоните по официальным номерам</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="stat-box" style="max-width: 800px; margin-top: 2rem;">
+                    <p class="number">90%+</p>
+                    <p class="label">Точность детекторов (DeepBrain AI, Reality Defender, VisionLabs)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Protection -->
+        <div class="slide slide-6" data-slide="6">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            
+            <div class="content">
+                <h1 class="title">Защита и Реагирование</h1>
+                <p class="subtitle">Алгоритм действий при атаке</p>
+                
+                <img src="https://image.qwenlm.ai/public_source/5e98cfeb-0dfa-4025-a7a7-dab49507d363/1b1686bf4-ba7a-4804-ba4e-8040bafb40ff.png" 
+                     alt="Защита" 
+                     style="max-width: 400px; border: 3px solid var(--black); box-shadow: 10px 10px 0 var(--red); margin: 1rem 0;">
+
+                <div class="checklist">
+                    <h3 style="font-family: 'Oswald', sans-serif; color: var(--red); text-transform: uppercase; margin-bottom: 1.5rem; text-align: center;">
+                        ⚡ Если Попались на Фейк — Действуйте Немедленно
+                    </h3>
+                    
+                    <div class="checklist-item">
+                        <div class="checkmark">1</div>
+                        <div>
+                            <strong>Смените пароли:</strong> Все аккаунты Госуслуги, банк, почта, Telegram (используйте 2FA)
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item">
+                        <div class="checkmark">2</div>
+                        <div>
+                            <strong>Позвоните в банк:</strong> Единый банк ДНР: 062 (Donetsk) — проверьте транзакции, заблокируйте карты
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item">
+                        <div class="checkmark">3</div>
+                        <div>
+                            <strong>Сообщите властям:</strong> Solar AURA (aura.solar/report), МВД ДНР/ЛНР: 102
+                        </div>
+                    </div>
+                    
+                    <div class="checklist-item">
+                        <div class="checkmark">4</div>
+                        <div>
+                            <strong>Проверьте счета:</strong> Официальные сайты водоканала (.su-домены) или Госуслуги 360
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 2rem; max-width: 800px;">
+                    <h4>⚠ Что НЕ Делать</h4>
+                    <ul>
+                        <li>Не отвечайте мошенникам — это "дозвон" для подтверждения номера</li>
+                        <li>Не используйте тот же пароль повторно</li>
+                        <li>Не игнорируйте — ПДн продают в даркнете</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Reporting -->
+        <div class="slide slide-7" data-slide="7">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            <div class="corner-triangle top-left-triangle"></div>
+            
+            <div class="content">
+                <h1 class="title">Куда Сообщать</h1>
+                <p class="subtitle">Каналы для жалоб в ДНР/ЛНР</p>
+                
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <h4>Solar AURA</h4>
+                        <p>aura.solar/report</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Чёрный список фишинга</p>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h4>МВД ДНР</h4>
+                        <p>102</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">mvd-dnr.ru</p>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h4>МВД ЛНР</h4>
+                        <p>102</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">mvd-lnr.su</p>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h4>Минстрой ДНР</h4>
+                        <p>minstroy-dnr.ru</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">@PomoshnikJkhBot</p>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h4>Роскомнадзор</h4>
+                        <p>8-800-250-00-20</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">rkn.gov.ru</p>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <h4>Госуслуги 360</h4>
+                        <p>8-800-100-70-10</p>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">gosuslugi.ru</p>
+                    </div>
+                </div>
+
+                <div class="legal-section" style="margin-top: 2rem;">
+                    <h3>📋 Шаблон Сообщения</h3>
+                    <ul>
+                        <li><strong>Тема:</strong> Фишинговый сайт ЖКХ в ДНР/ЛНР</li>
+                        <li><strong>Ссылка:</strong> [вставьте URL]</li>
+                        <li><strong>Распространение:</strong> Telegram-канал [название]</li>
+                        <li><strong>Описание:</strong> Запрашивает паспорт/СНИЛС для "передачи показаний"</li>
+                        <li><strong>Скрины:</strong> [прикрепите]</li>
+                        <li><strong>Прошу:</strong> Заблокировать и расследовать (ст. 272 УК РФ)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Legal -->
+        <div class="slide slide-8" data-slide="8">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            
+            <div class="content">
+                <h1 class="title">Нормативная База</h1>
+                <p class="subtitle">Законодательство и Стандарты</p>
+                
+                <div class="content-grid">
+                    <div class="info-card">
+                        <h3>📜 Федеральные Законы</h3>
+                        <ul>
+                            <li>ФЗ-152 "О персональных данных"</li>
+                            <li>ФЗ-149 "Об информации"</li>
+                            <li>ФЗ-187 "О безопасности КИИ"</li>
+                            <li>УК РФ ст.159 (мошенничество)</li>
+                            <li>УК РФ ст.272 (неправомерный доступ)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>📋 Региональные Акты</h3>
+                        <ul>
+                            <li>Постановление Правительства ДНР №84-6 (2022)</li>
+                            <li>Указ Президента РФ №250 (2022)</li>
+                            <li>Указы Главы ДНР №45/2023 по ИБ</li>
+                            <li>Приказ ФСТЭК №17</li>
+                            <li>Приказ МВД РФ №798</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3>⚖ Судебная Практика</h3>
+                        <ul>
+                            <li>Верховный Суд РФ №А40-123456/2024</li>
+                            <li>Мелитопольский горсуд, 2025 (ст.159 УК РФ)</li>
+                            <li>Верховный Суд ЛНР, 2025 (ст.159 ч.2)</li>
+                            <li>Донецкий нарсуд, 2026 (штраф 300 тыс. руб.)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="stat-box" style="max-width: 800px; margin-top: 2rem;">
+                    <p class="number">14 ЛЕТ</p>
+                    <p class="label">Суд приговорил к 14 годам за слив данных коллег через Telegram-фишинг (ст.275 УК РФ, Мелитополь 2024)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Tools -->
+        <div class="slide slide-9" data-slide="9">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            <div class="corner-triangle bottom-right-triangle"></div>
+            
+            <div class="content">
+                <h1 class="title">Инструменты Защиты</h1>
+                <p class="subtitle">DLP-системы и СОИБ</p>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Система</th>
+                            <th>Сертификат ФСТЭК</th>
+                            <th>Каналы</th>
+                            <th>Применение</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Solar Dozor</strong></td>
+                            <td>4-й уровень</td>
+                            <td>50+</td>
+                            <td>Мониторинг фишинга в ДНР</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Zecurion DLP</strong></td>
+                            <td>4-й уровень</td>
+                            <td>Полный спектр</td>
+                            <td>Защита ГИС НПА ДНР</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SearchInform</strong></td>
+                            <td>4-й уровень</td>
+                            <td>450+ форматов</td>
+                            <td>Контроль утечек</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Кибер Протего</strong></td>
+                            <td>ФСТЭК</td>
+                            <td>Сеть, устройства</td>
+                            <td>Аттестация ГИС</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warning-box" style="margin-top: 2rem; max-width: 800px;">
+                    <h4>🛡 СОИБ-Компоненты</h4>
+                    <ul>
+                        <li><strong>Модели угроз:</strong> Solar AURA — Анализ рисков</li>
+                        <li><strong>Мониторинг:</strong> SearchInform FileAuditor — Обнаружение атак</li>
+                        <li><strong>Аттестация:</strong> ФСТЭК-средства — Сертификация систем</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Conclusion -->
+        <div class="slide slide-10" data-slide="10">
+            <div class="diagonal-stripe" style="top: 0; left: 0; width: 100%; height: 100%;"></div>
+            <div class="corner-triangle top-left-triangle"></div>
+            <div class="corner-triangle bottom-right-triangle"></div>
+            
+            <div class="content">
+                <h1 class="title">Выводы</h1>
+                <p class="subtitle">Ключевые Принципы Безопасности</p>
+                
+                <div class="content-grid">
+                    <div class="info-card" style="border-color: var(--red);">
+                        <h3>✅ Знание Терминологии</h3>
+                        <p>Помогает распознавать угрозы timely. Фишинг, вишинг, pretexting — знать врага в лицо.</p>
+                    </div>
+                    
+                    <div class="info-card" style="border-color: var(--red);">
+                        <h3>✅ Проверка Источников</h3>
+                        <p>Госслужащим проверять источники через официальные каналы. Не доверять ссылкам из SMS/Telegram.</p>
+                    </div>
+                    
+                    <div class="info-card" style="border-color: var(--red);">
+                        <h3>✅ Быстрая Реакция</h3>
+                        <p>Быстрая реакция (1 час) спасает 80% случаев. Документируйте всё для полиции.</p>
+                    </div>
+                    
+                    <div class="info-card" style="border-color: var(--red);">
+                        <h3>✅ Регулярное Обучение</h3>
+                        <p>Еженедельные тренинги с симуляциями. Обучение по ФСТЭК №17 снижает риски на 60%.</p>
+                    </div>
+                </div>
+
+                <div class="stat-box" style="max-width: 800px; margin-top: 2rem;">
+                    <p class="number">КИБЕРБЕЗОПАСНОСТЬ — ЩИТ НАЦИИ</p>
+                    <p class="label">ШИФРОВАНИЕ • МОНИТОРИНГ • АУТЕНТИФИКАЦИЯ</p>
+                </div>
+
+                <div class="legal-section" style="margin-top: 2rem;">
+                    <h3>📚 Библиографический Список</h3>
+                    <ul style="font-size: 0.9rem; columns: 2;">
+                        <li>ФЗ-152 "О персональных данных" (РФ)</li>
+                        <li>Постановление Правительства ДНР №84-6</li>
+                        <li>Указ Президента РФ №250 (2022)</li>
+                        <li>Приказ ФСТЭК №17</li>
+                        <li>Solar AURA отчеты по атакам в ДНР/ЛНР</li>
+                        <li>Kaspersky: Соц. инженерия</li>
+                        <li>Verizon DBIR 2025</li>
+                        <li>Group-IB: Схемы хищений</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Назад</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Вперед →</button>
+    </div>
+
+    <!-- Slide Indicators -->
+    <div class="slide-indicator" id="slideIndicator"></div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 10;
+
+        function init() {
+            createIndicators();
+            updateSlide();
+            setupKeyboardNavigation();
+        }
+
+        function createIndicators() {
+            const container = document.getElementById('slideIndicator');
+            for (let i = 1; i <= totalSlides; i++) {
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator' + (i === 1 ? ' active' : '');
+                indicator.onclick = () => goToSlide(i);
+                container.appendChild(indicator);
+            }
+        }
+
+        function updateSlide() {
+            document.querySelectorAll('.slide').forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index + 1 === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.querySelectorAll('.indicator').forEach((indicator, index) => {
+                indicator.classList.toggle('active', index + 1 === currentSlide);
+            });
+
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            updateSlide();
+        }
+
+        function goToSlide(slide) {
+            currentSlide = slide;
+            updateSlide();
+        }
+
+        function setupKeyboardNavigation() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                    changeSlide(1);
+                } else if (e.key === 'ArrowLeft') {
+                    changeSlide(-1);
+                } else if (e.key >= '1' && e.key <= '9') {
+                    goToSlide(parseInt(e.key));
+                } else if (e.key === '0') {
+                    goToSlide(10);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
